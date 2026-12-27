@@ -1,0 +1,26 @@
+name: Publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render cover
+        run: |
+          google-chrome --headless=new --no-sandbox --hide-scrollbars --virtual-time-budget=15000 --window-size=1080,1300 --screenshot=cover.png "file://$PWD/cover.html"
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pillow
+          mkdir site && cp index.html site/
+          /tmp/v/bin/python -c "from PIL import Image; Image.open('cover.png').convert('RGB').crop((0,0,1080,1080)).save('site/cover.jpg', quality=88)"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
